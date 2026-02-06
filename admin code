@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JCSET - Professional Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1e3c72;
+            --secondary: #2a5298;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        body.dark-mode {
+            background: #1a1a2e;
+            color: #eee;
+        }
+
+        body.dark-mode .sidebar {
+            background: #16213e;
+            border-right-color: #0f3460;
+        }
+
+        body.dark-mode .main-content {
+            background: #1a1a2e;
+        }
+
+        body.dark-mode .card {
+            background: #16213e;
+            border-color: #0f3460;
+            color: #eee;
+        }
+
+        body.dark-mode .paper-card {
+            background: #0f3460;
+            border-color: #1a1a2e;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #0f3460;
+            color: #eee;
+            border-color: #1a1a2e;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #555;
+        }
+
+        body.dark-mode .nav-item {
+            color: #ccc;
+        }
+
+        .nav-item:hover {
+            background: #f8f9fa;
+            border-left-color: var(--primary);
+        }
+
+        body.dark-mode .nav-item:hover {
+            background: #0f3460;
+        }
+
+        .nav-item.active {
+            background: #e8f4f8;
+            border-left-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        body.dark-mode .nav-item.active {
+            background: #0f3460;
+        }
+
+        .nav-icon {
+            font-size: 1.2em;
+            width: 25px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            background: #f5f7fa;
+            transition: all 0.3s;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        body.dark-mode .top-bar {
+            background: #16213e;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle {
+            padding: 10px 20px;
+            background: var(--light);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: var(--light);
+            border-radius: 25px;
+        }
+
+        body.dark-mode .admin-profile,
+        body.dark-mode .theme-toggle {
+            background: #0f3460;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .logout-btn {
+            padding: 10px 25px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 30px;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .stat-card.success::before { background: var(--success); }
+        .stat-card.warning::before { background: var(--warning); }
+        .stat-card.info::before { background: var(--info); }
+        .stat-card.danger::before { background: var(--danger); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .stat-card {
+            background: #16213e;
+        }
+
+        .stat-content h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .stat-content p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        body.dark-mode .stat-content p {
+            color: #999;
+        }
+
+        .stat-icon {
+            font-size: 3em;
+            opacity: 0.15;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-header h2 {
+            color: var(--primary);
+            font-size: 1.5em;
+        }
+
+        /* Filters */
+        .filters-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        body.dark-mode .filter-btn {
+            background: #0f3460;
+            border-color: #1a1a2e;
+            color: #ccc;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: #333; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-info { background: var(--info); color: white; }
+
+        /* Paper Card */
+        .paper-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .paper-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .paper-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .paper-title {
+            font-size: 1.3em;
+            color: var(--primary);
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .paper-id-badge {
+            background: var(--light);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        body.dark-mode .paper-id-badge {
+            background: #0f3460;
+        }
+
+        .paper-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        body.dark-mode .paper-meta {
+            background: #0f3460;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-icon {
+            color: var(--primary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85em;
+            margin: 10px 5px 10px 0;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-under-review { background: #d1ecf1; color: #0c5460; }
+        .status-accepted { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .status-revision { background: #ffe5d0; color: #d84315; }
+
+        .section-box {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        body.dark-mode .section-box {
+            background: #0f3460;
+        }
+
+        .section-box h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .reviewer-tag {
+            display: inline-block;
+            background: var(--info);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 15px;
+            margin: 5px;
+            font-size: 0.85em;
+        }
+
+        .review-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid var(--border);
+        }
+
+        body.dark-mode .review-item {
+            background: #1a1a2e;
+            border-color: #0f3460;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid white;
+        }
+
+        body.dark-mode .timeline-item::before {
+            border-color: #16213e;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .chart-card {
+            background: #16213e;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        body.dark-mode .modal-content {
+            background: #16213e;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 35px;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .modal h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .reviewer-item {
+            background: var(--light);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        body.dark-mode .reviewer-item {
+            background: #0f3460;
+            border-color: #1a1a2e;
+        }
+
+        .reviewer-item:hover {
+            border-color: var(--primary);
+        }
+
+        .reviewer-item.selected {
+            background: #e8f5e9;
+            border-color: var(--success);
+        }
+
+        body.dark-mode .reviewer-item.selected {
+            background: #0f3460;
+        }
+
+        .reviewer-item input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        body.dark-mode .form-group label {
+            color: #ccc;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Activity Log */
+        .activity-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--info);
+        }
+
+        body.dark-mode .activity-item {
+            background: #16213e;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        body.dark-mode .activity-icon {
+            background: #0f3460;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-time {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-bar {
+                display: none;
+            }
+
+            .top-bar-actions {
+                gap: 10px;
+            }
+
+            .admin-profile span {
+                display: none;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>🎓 JCSET Admin</h2>
+            <p>Journal Management System</p>
+        </div>
+        
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showPage('papers')">
+                <span class="nav-icon">📄</span>
+                <span>All Papers</span>
+            </div>
+            <div class="nav-item" onclick="showPage('analytics')">
+                <span class="nav-icon">📈</span>
+                <span>Analytics</span>
+            </div>
+            <div class="nav-item" onclick="showPage('reviewers')">
+                <span class="nav-icon">👥</span>
+                <span>Reviewers</span>
+            </div>
+            <div class="nav-item" onclick="showPage('activity')">
+                <span class="nav-icon">🕐</span>
+                <span>Activity Log</span>
+            </div>
+            <div class="nav-item" onclick="showPage('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search papers by title, author, or ID..." onkeyup="searchPapers()">
+                <span class="search-icon">🔍</span>
+            </div>
+            
+            <div class="top-bar-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                
+                <div class="admin-profile">
+                    <div class="admin-avatar">AD</div>
+                    <span><strong>Dr. Admin Kumar</strong></span>
+                </div>
+                
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+
+            <!-- DASHBOARD PAGE -->
+            <div class="page-section active" id="dashboard">
+                <h1 style="margin-bottom: 30px; color: var(--primary);">Dashboard Overview</h1>
+                
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <h3 id="totalPapers">0</h3>
+                            <p>Total Submissions</p>
+                        </div>
+                        <div class="stat-icon">📋</div>
+                    </div>
+                    
+                    <div class="stat-card warning">
+                        <div class="stat-content">
+                            <h3 id="pendingPapers">0</h3>
+                            <p>Pending Review</p>
+                        </div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                    
+                    <div class="stat-card info">
+                        <div class="stat-content">
+                            <h3 id="underReviewPapers">0</h3>
+                            <p>Under Review</p>
+                        </div>
+                        <div class="stat-icon">📝</div>
+                    </div>
+                    
+                    <div class="stat-card success">
+                        <div class="stat-content">
+                            <h3 id="acceptedPapers">0</h3>
+                            <p>Accepted Papers</p>
+                        </div>
+                        <div class="stat-icon">✅</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>📊 Submission Status</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>📈 Monthly Trends</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🕐 Recent Activity</h2>
+                    </div>
+                    <div id="recentActivity"></div>
+                </div>
+            </div>
+
+            <!-- PAPERS PAGE -->
+            <div class="page-section" id="papers">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📄 All Submitted Papers</h2>
+                        <div class="export-buttons">
+                            <button class="btn btn-success" onclick="exportToExcel()">
+                                📊 Export Excel
+                            </button>
+                            <button class="btn btn-danger" onclick="exportToPDF()">
+                                📑 Export PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="filters-row">
+                        <button class="filter-btn active" onclick="filterPapers('all')">All Papers</button>
+                        <button class="filter-btn" onclick="filterPapers('pending')">⏳ Pending</button>
+                        <button class="filter-btn" onclick="filterPapers('under-review')">📝 Under Review</button>
+                        <button class="filter-btn" onclick="filterPapers('revision')">🔄 Revision</button>
+                        <button class="filter-btn" onclick="filterPapers('accepted')">✅ Accepted</button>
+                        <button class="filter-btn" onclick="filterPapers('rejected')">❌ Rejected</button>
+                    </div>
+
+                    <div id="papersList"></div>
+                </div>
+            </div>
+
+            <!-- ANALYTICS PAGE -->
+            <div class="page-section" id="analytics">
+                <h1 style="margin-bottom: 30px; color: var(--primary);">📈 Analytics & Insights</h1>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Research Area Distribution</h3>
+                        <canvas id="areaChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Review Completion Rate</h3>
+                        <canvas id="completionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">📊 Detailed Statistics</h2>
+                    <div id="detailedStats"></div>
+                </div>
+            </div>
+
+            <!-- REVIEWERS PAGE -->
+            <div class="page-section" id="reviewers">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>👥 Reviewer Management</h2>
+                        <button class="btn btn-primary" onclick="addReviewer()">
+                            ➕ Add New Reviewer
+                        </button>
+                    </div>
+                    <div id="reviewersList"></div>
+                </div>
+            </div>
+
+            <!-- ACTIVITY LOG PAGE -->
+            <div class="page-section" id="activity">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🕐 Activity Log</h2>
+                    </div>
+                    <div id="activityLog"></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS PAGE -->
+            <div class="page-section" id="settings">
+                <div class="card">
+                    <h2 style="margin-bottom: 25px;">⚙️ Settings</h2>
+                    
+                    <div class="form-group">
+                        <label>Journal Name</label>
+                        <input type="text" value="Journal of Computer Science and Emerging Technologies">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Notifications</label>
+                        <select>
+                            <option>All Activities</option>
+                            <option>Important Only</option>
+                            <option>Disabled</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-success">💾 Save Settings</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Assign Reviewers Modal -->
+    <div class="modal" id="assignReviewersModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>👥 Assign Reviewers</h2>
+            <p style="color: #666; margin-bottom: 20px;">Select 2-3 reviewers for this paper:</p>
+            <div id="reviewersList"></div>
+            <div style="margin-top: 30px; display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="confirmAssignment()">✅ Assign Reviewers</button>
+                <button class="btn btn-warning" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let allPapers = [];
+        let selectedPaperId = null;
+        let selectedReviewers = [];
+        let currentFilter = 'all';
+        let activityLog = [];
+        let statusChart, trendChart, areaChart, completionChart;
+
+        const availableReviewers = [
+            { id: 'rev1', name: 'Dr. Rajesh Kumar', email: 'rajesh@reviewer.com', expertise: 'AI/ML', institution: 'IIT Delhi', papers: 15 },
+            { id: 'rev2', name: 'Dr. Priya Sharma', email: 'priya@reviewer.com', expertise: 'Cybersecurity', institution: 'IIT Bombay', papers: 12 },
+            { id: 'rev3', name: 'Dr. Amit Patel', email: 'amit@reviewer.com', expertise: 'Cloud Computing', institution: 'MIT', papers: 18 },
+            { id: 'rev4', name: 'Dr. Sarah Johnson', email: 'sarah@reviewer.com', expertise: 'Data Science', institution: 'Stanford', papers: 20 },
+            { id: 'rev5', name: 'Dr. Mohammed Ali', email: 'mohammed@reviewer.com', expertise: 'IoT', institution: 'Oxford', papers: 10 }
+        ];
+
+        // Initialize
+        window.onload = function() {
+            loadPapers();
+            initCharts();
+            loadActivityLog();
+            updateDashboard();
+        };
+
+        // Load Papers
+        function loadPapers() {
+            const saved = localStorage.getItem('jcsetPapers');
+            if (saved) {
+                allPapers = JSON.parse(saved);
+            } else {
+                allPapers = getDemoPapers();
+                savePapers();
+            }
+            displayPapers();
+        }
+
+        function getDemoPapers() {
+            return [
+                {
+                    id: 'JCSET-2025-001',
+                    title: 'Deep Learning Applications in Healthcare: A Comprehensive Survey',
+                    author: 'John Doe',
+                    authorEmail: 'john@example.com',
+                    institution: 'Stanford University',
+                    abstract: 'This paper presents a comprehensive survey of deep learning applications in the healthcare domain, covering medical image analysis, disease diagnosis, treatment prediction, and drug discovery.',
+                    keywords: 'Deep Learning, Healthcare, Medical Imaging',
+                    area: 'AI/ML',
+                    submittedDate: '2025-02-01',
+                    status: 'pending',
+                    assignedReviewers: [],
+                    reviews: []
+                },
+                {
+                    id: 'JCSET-2025-002',
+                    title: 'Blockchain-based Secure Data Sharing for IoT',
+                    author: 'Jane Smith',
+                    authorEmail: 'jane@example.com',
+                    institution: 'MIT',
+                    abstract: 'Novel blockchain framework for secure data sharing in IoT networks.',
+                    keywords: 'Blockchain, IoT, Security',
+                    area: 'IoT',
+                    submittedDate: '2025-02-03',
+                    status: 'under-review',
+                    assignedReviewers: ['rev1', 'rev2'],
+                    reviews: [{
+                        reviewerId: 'rev1',
+                        reviewerName: 'Dr. Rajesh Kumar',
+                        date: '2025-02-05',
+                        decision: 'Minor Revision',
+                        comments: 'Good work but needs more experimental validation.'
+                    }]
+                },
+                {
+                    id: 'JCSET-2025-003',
+                    title: 'Machine Learning for Cybersecurity Threat Detection',
+                    author: 'Robert Brown',
+                    authorEmail: 'robert@example.com',
+                    institution: 'Oxford',
+                    abstract: 'Exploring ML algorithms for real-time threat detection.',
+                    keywords: 'Machine Learning, Cybersecurity',
+                    area: 'Cybersecurity',
+                    submittedDate: '2025-01-28',
+                    status: 'accepted',
+                    assignedReviewers: ['rev2', 'rev3'],
+                    reviews: [
+                        {
+                            reviewerId: 'rev2',
+                            reviewerName: 'Dr. Priya Sharma',
+                            date: '2025-01-30',
+                            decision: 'Accept',
+                            comments: 'Excellent work!'
+                        },
+                        {
+                            reviewerId: 'rev3',
+                            reviewerName: 'Dr. Amit Patel',
+                            date: '2025-02-01',
+                            decision: 'Accept',
+                            comments: 'Significant contribution!'
+                        }
+                    ]
+                }
+            ];
+        }
+
+        function savePapers() {
+            localStorage.setItem('jcsetPapers', JSON.stringify(allPapers));
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            document.getElementById('totalPapers').textContent = allPapers.length;
+            document.getElementById('pendingPapers').textContent = allPapers.filter(p => p.status === 'pending').length;
+            document.getElementById('underReviewPapers').textContent = allPapers.filter(p => p.status === 'under-review').length;
+            document.getElementById('acceptedPapers').textContent = allPapers.filter(p => p.status === 'accepted').length;
+            
+            updateCharts();
+            displayRecentActivity();
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            const ctx1 = document.getElementById('statusChart').getContext('2d');
+            statusChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'Under Review', 'Accepted', 'Rejected', 'Revision'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#ffc107', '#17a2b8', '#28a745', '#dc3545', '#ff9800']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Submissions',
+                        data: [5, 8, 12, 7, 15, 10],
+                        borderColor: '#1e3c72',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Update Charts
+        function updateCharts() {
+            const pending = allPapers.filter(p => p.status === 'pending').length;
+            const underReview = allPapers.filter(p => p.status === 'under-review').length;
+            const accepted = allPapers.filter(p => p.status === 'accepted').length;
+            const rejected = allPapers.filter(p => p.status === 'rejected').length;
+            const revision = allPapers.filter(p => p.status === 'revision').length;
+
+            statusChart.data.datasets[0].data = [pending, underReview, accepted, rejected, revision];
+            statusChart.update();
+        }
+
+        // Display Recent Activity
+        function displayRecentActivity() {
+            const activities = [
+                { icon: '📄', text: 'New paper submitted by John Doe', time: '2 hours ago' },
+                { icon: '📝', text: 'Dr. Rajesh Kumar submitted review', time: '5 hours ago' },
+                { icon: '✅', text: 'Paper JCSET-2025-003 accepted', time: '1 day ago' }
+            ];
+
+            document.getElementById('recentActivity').innerHTML = activities.map(act => `
+                <div class="activity-item">
+                    <div class="activity-icon">${act.icon}</div>
+                    <div class="activity-content">
+                        <p>${act.text}</p>
+                        <span class="activity-time">${act.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display Papers
+        function displayPapers() {
+            let filtered = allPapers;
+            if (currentFilter !== 'all') {
+                filtered = allPapers.filter(p => p.status === currentFilter);
+            }
+
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            if (searchTerm) {
+                filtered = filtered.filter(p => 
+                    p.title.toLowerCase().includes(searchTerm) ||
+                    p.author.toLowerCase().includes(searchTerm) ||
+                    p.id.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            const container = document.getElementById('papersList');
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <h3>No Papers Found</h3>
+                        <p>No papers match your current filter.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(paper => {
+                let reviewersHTML = '';
+                if (paper.assignedReviewers.length > 0) {
+                    const reviewerNames = paper.assignedReviewers.map(id => {
+                        const rev = availableReviewers.find(r => r.id === id);
+                        return rev ? rev.name : id;
+                    });
+                    reviewersHTML = `
+                        <div class="section-box">
+                            <h4>👥 Assigned Reviewers:</h4>
+                            ${reviewerNames.map(name => `<span class="reviewer-tag">${name}</span>`).join('')}
+                        </div>
+                    `;
+                }
+
+                let reviewsHTML = '';
+                if (paper.reviews.length > 0) {
+                    reviewsHTML = `
+                        <div class="section-box">
+                            <h4>📝 Reviews Received (${paper.reviews.length}):</h4>
+                            ${paper.reviews.map(review => `
+                                <div class="review-item">
+                                    <p><strong>${review.reviewerName}</strong> - ${review.date}</p>
+                                    <p><strong>Decision:</strong> ${review.decision}</p>
+                                    <p><strong>Comments:</strong> ${review.comments}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="paper-card">
+                        <div class="paper-header">
+                            <div class="paper-title">${paper.title}</div>
+                            <span class="paper-id-badge">${paper.id}</span>
+                        </div>
+
+                        <div class="paper-meta">
+                            <div class="meta-item">
+                                <span class="meta-icon">👤</span>
+                                <span>${paper.author}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-icon">🏛️</span>
+                                <span>${paper.institution}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-icon">📅</span>
+                                <span>${paper.submittedDate}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-icon">🔬</span>
+                                <span>${paper.area}</span>
+                            </div>
+                        </div>
+
+                        <span class="status-badge status-${paper.status}">${paper.status.toUpperCase().replace('-', ' ')}</span>
+
+                        <div class="section-box">
+                            <h4>📄 Abstract:</h4>
+                            <p>${paper.abstract}</p>
+                        </div>
+
+                        <p><strong>🔑 Keywords:</strong> ${paper.keywords}</p>
+
+                        ${reviewersHTML}
+                        ${reviewsHTML}
+
+                        <div class="action-buttons" style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            ${paper.status === 'pending' ? `
+                                <button class="btn btn-primary" onclick="openAssignReviewers('${paper.id}')">
+                                    👥 Assign Reviewers
+                                </button>
+                            ` : ''}
+                            
+                            ${paper.reviews.length > 0 && paper.status !== 'accepted' && paper.status !== 'rejected' ? `
+                                <button class="btn btn-success" onclick="acceptPaper('${paper.id}')">
+                                    ✅ Accept
+                                </button>
+                                <button class="btn btn-warning" onclick="requestRevision('${paper.id}')">
+                                    📝 Request Revision
+                                </button>
+                                <button class="btn btn-danger" onclick="rejectPaper('${paper.id}')">
+                                    ❌ Reject
+                                </button>
+                            ` : ''}
+                            
+                            <button class="btn btn-info" onclick="viewTimeline('${paper.id}')">
+                                🕐 Timeline
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter Papers
+        function filterPapers(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayPapers();
+        }
+
+        // Search Papers
+        function searchPapers() {
+            displayPapers();
+        }
+
+        // Show Page
+        function showPage(page) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+
+            if (page === 'analytics') {
+                setTimeout(() => {
+                    initAnalyticsCharts();
+                }, 100);
+            }
+        }
+
+        // Initialize Analytics Charts
+        function initAnalyticsCharts() {
+            const areas = {};
+            allPapers.forEach(p => {
+                areas[p.area] = (areas[p.area] || 0) + 1;
+            });
+
+            const ctx3 = document.getElementById('areaChart').getContext('2d');
+            new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(areas),
+                    datasets: [{
+                        label: 'Papers by Area',
+                        data: Object.values(areas),
+                        backgroundColor: '#1e3c72'
+                    }]
+                },
+                options: { responsive: true }
+            });
+
+            const ctx4 = document.getElementById('completionChart').getContext('2d');
+            new Chart(ctx4, {
+                type: 'pie',
+                data: {
+                    labels: ['Reviewed', 'Pending'],
+                    datasets: [{
+                        data: [
+                            allPapers.filter(p => p.reviews.length > 0).length,
+                            allPapers.filter(p => p.reviews.length === 0).length
+                        ],
+                        backgroundColor: ['#28a745', '#ffc107']
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+
+        // Assign Reviewers
+        function openAssignReviewers(paperId) {
+            selectedPaperId = paperId;
+            selectedReviewers = [];
+
+            document.getElementById('reviewersList').innerHTML = availableReviewers.map(rev => `
+                <div class="reviewer-item" onclick="toggleReviewer('${rev.id}')">
+                    <input type="checkbox" id="rev_${rev.id}">
+                    <strong>${rev.name}</strong><br>
+                    <span style="font-size: 0.9em; color: #666;">
+                        ${rev.institution} | ${rev.expertise} | Reviewed: ${rev.papers} papers
+                    </span>
+                </div>
+            `).join('');
+
+            document.getElementById('assignReviewersModal').classList.add('active');
+        }
+
+        function toggleReviewer(id) {
+            const checkbox = document.getElementById(`rev_${id}`);
+            checkbox.checked = !checkbox.checked;
+            
+            const item = checkbox.parentElement;
+            if (checkbox.checked) {
+                item.classList.add('selected');
+                if (!selectedReviewers.includes(id)) selectedReviewers.push(id);
+            } else {
+                item.classList.remove('selected');
+                selectedReviewers = selectedReviewers.filter(r => r !== id);
+            }
+        }
+
+        function confirmAssignment() {
+            if (selectedReviewers.length === 0) {
+                alert('⚠️ Please select at least one reviewer!');
+                return;
+            }
+
+            const paper = allPapers.find(p => p.id === selectedPaperId);
+            if (paper) {
+                paper.assignedReviewers = selectedReviewers;
+                paper.status = 'under-review';
+                savePapers();
+                
+                alert(`✅ Reviewers Assigned Successfully!\n\n${selectedReviewers.length} reviewers notified.`);
+                closeModal();
+                updateDashboard();
+                displayPapers();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('assignReviewersModal').classList.remove('active');
+        }
+
+        // Paper Actions
+        function acceptPaper(id) {
+            if (confirm('✅ Accept this paper?')) {
+                const paper = allPapers.find(p => p.id === id);
+                if (paper) {
+                    paper.status = 'accepted';
+                    savePapers();
+                    alert('✅ Paper Accepted!');
+                    updateDashboard();
+                    displayPapers();
+                }
+            }
+        }
+
+        function requestRevision(id) {
+            if (confirm('📝 Request revision?')) {
+                const paper = allPapers.find(p => p.id === id);
+                if (paper) {
+                    paper.status = 'revision';
+                    savePapers();
+                    alert('📝 Revision Requested!');
+                    updateDashboard();
+                    displayPapers();
+                }
+            }
+        }
+
+        function rejectPaper(id) {
+            if (confirm('❌ Reject this paper?')) {
+                const paper = allPapers.find(p => p.id === id);
+                if (paper) {
+                    paper.status = 'rejected';
+                    savePapers();
+                    alert('❌ Paper Rejected.');
+                    updateDashboard();
+                    displayPapers();
+                }
+            }
+        }
+
+        function viewTimeline(id) {
+            const paper = allPapers.find(p => p.id === id);
+            if (paper) {
+                alert(`📅 Timeline for ${paper.id}:\n\n` +
+                    `Submitted: ${paper.submittedDate}\n` +
+                    `Status: ${paper.status}\n` +
+                    `Reviews: ${paper.reviews.length}\n` +
+                    `Reviewers Assigned: ${paper.assignedReviewers.length}`
+                );
+            }
+        }
+
+        // Export Functions
+        function exportToExcel() {
+            alert('📊 Exporting to Excel...\n\nThis will download a spreadsheet with all paper data.');
+        }
+
+        function exportToPDF() {
+            alert('📑 Exporting to PDF...\n\nThis will generate a PDF report of all submissions.');
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.getElementById('themeIcon');
+            icon.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+
+        // Load Activity Log
+        function loadActivityLog() {
+            const activities = [
+                { icon: '📄', text: 'New paper "Deep Learning in Healthcare" submitted by John Doe', time: '2 hours ago', type: 'submission' },
+                { icon: '📝', text: 'Dr. Rajesh Kumar completed review for JCSET-2025-002', time: '5 hours ago', type: 'review' },
+                { icon: '✅', text: 'Paper JCSET-2025-003 accepted for publication', time: '1 day ago', type: 'decision' },
+                { icon: '👥', text: 'Reviewers assigned to paper JCSET-2025-001', time: '2 days ago', type: 'assignment' },
+                { icon: '📧', text: 'Notification sent to Jane Smith about review status', time: '3 days ago', type: 'notification' }
+            ];
+
+            document.getElementById('activityLog').innerHTML = activities.map(act => `
+                <div class="activity-item">
+                    <div class="activity-icon">${act.icon}</div>
+                    <div class="activity-content">
+                        <p><strong>${act.text}</strong></p>
+                        <span class="activity-time">${act.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
